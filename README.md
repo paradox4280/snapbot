@@ -34,7 +34,7 @@ playwright codegen --save-storage=cookies.json https://web.snapchat.com
 Log in to Snapchat in the browser that opens, wait until you see your chats, then close that browser window. Your login is now in `cookies.json`. You can ignore the second window, the Playwright Inspector.
 
 > [!WARNING]
-> Anyone who has your `cookies.json` may be able to use your account. Do not share it or commit it: Git does not ignore this file.
+> Anyone who has your `cookies.json` may be able to use your account. Do not share it. Git ignores this file, so it is not committed by accident.
 
 ### 2. Choose who gets the snaps
 

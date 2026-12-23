@@ -81,7 +81,7 @@ total users: 2 - snaps: 7,200
 ```
 
 - The first line shows how many people are on your list, and how many snaps an hour would give at one round per second. It is not a measured speed.
-- Every other line shows the time since the start, the number of rounds, and the snaps sent so far (rounds × people, without the ones that were not sent).
+- The lines after it show the time since the start, the number of rounds, and the snaps sent so far (rounds × people, without the ones that failed).
 
 `async_main.py` does the same with Playwright's async API. You only need one of the two.
 
@@ -101,11 +101,15 @@ If you see the picture and the script ends with an error that mentions `aria-rol
 
 The script could not find that name in the **Send To** list. Check its spelling, capital letters and special characters in `usernames`. This error takes about a minute and a half to appear.
 
-### `the last snap was not sent within 30 seconds`
+### `Snapchat could not send 1 of the last pictures`
 
-Snapchat could not send the snap, or your connection is slow. The script goes on with the next picture and does not count that snap. If Snapchat could not even start to send it, the script tries the same picture again after 5 minutes. If you keep seeing this, stop the script and check whether you can still send snaps yourself.
+Snapchat said that a picture failed. The script does not count it for anyone on your list and goes on with the next one, which can take about half a minute longer. If you keep seeing this, stop the script and check whether you can still send snaps yourself.
 
-On accounts where Snapchat only shows a small round camera button, this message may not appear. Snaps that failed are then counted in `sentSnaps` as well.
+Snapchat can take a few rounds to say that a picture failed, and `sentSnaps` then goes down again. If many pictures fail at once, Snapchat does not say it for each of them, so `sentSnaps` can be a little too high.
+
+### It stops after clicking Send
+
+Snapchat could not even start to send the picture. The script waits 5 minutes and tries the same picture again, without printing anything while it waits. After three tries it stops with an error that mentions `Send To`.
 
 ### Snapchat asks you to log in
 

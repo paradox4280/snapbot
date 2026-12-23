@@ -6,12 +6,12 @@ snapbot raises your Snapscore by sending snaps over and over. It opens [Snapchat
 
 - **Your account could get locked or banned.** [Snapchat's terms](https://www.snap.com/terms) do not allow third-party apps like this one without its permission.
 - **The people on your list get real snaps**, one in every round. Only add people who agreed to it.
-- **You may have to fix the camera step first.** The script is from September 2023, and Snapchat's website has changed since. See [It stops at the camera](#it-stops-at-the-camera).
+- **It can stop working at any time.** The script depends on how Snapchat's website is built. If Snapchat changes it, the script may need a fix. See [Troubleshooting](#troubleshooting).
 
 ### Requirements
 
 - Python 3.10+
-- A Snapchat account
+- A Snapchat account, with Snapchat in English: the script looks for the English button texts
 - A webcam
 
 ## Installation
@@ -70,7 +70,7 @@ Run this in the `snapbot` folder:
 python main.py
 ```
 
-Allow the camera if the browser asks, and keep the window open. Press `Ctrl+C` in the terminal to stop.
+The script lets Snapchat use your webcam, so the browser does not ask first. Keep the window open. Press `Ctrl+C` in the terminal to stop.
 
 The terminal shows the progress:
 
@@ -87,13 +87,15 @@ total users: 2 - snaps: 7,200
 
 ## Troubleshooting
 
-If the script cannot find a button or a name, it shows no error. It waits for more than 8 hours, so look at the browser to see where it stopped.
+If the script cannot find something, it usually shows no error. It waits for more than 8 hours, so look at the browser to see where it stopped.
 
 ### It stops at the camera
 
-The script finds the camera button by its class, `FBYjn`. In December 2026, Snapchat's website used that class for the lens buttons, so the script probably no longer takes the picture by itself.
+Check that Snapchat shows the picture of your webcam. If it does not, close other programs that use the webcam, then click the camera in Snapchat. The script goes on once the picture is there.
 
-To fix it, right-click the button that takes the picture, choose **Inspect** and look up its class. Then replace `FBYjn` in `main.py` with it and keep the dot in front. Snapchat can change the class again at any time.
+If Snapchat only shows a small round camera button, the script cannot turn the camera on by itself. You would have to click that button in every round.
+
+If you see the picture and the script ends with an error that mentions `aria-roledescription`, it could not click the button that takes the snap. Snapchat has probably changed its website. What the script looks for is in `helpers.py`: `CAMERA_READY` turns the camera on and waits for its picture, `CAPTURE_BUTTON` is the button that takes the snap.
 
 ### It stops at the Send To list
 

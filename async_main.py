@@ -4,15 +4,29 @@ import time
 import datetime
 import asyncio
 
-from helpers import load_json
+from helpers import CAMERA_READY, CAPTURE_BUTTON, load_json
 from notification import send_message
-from playwright.async_api import Playwright, async_playwright, expect
+from playwright.async_api import Page, Playwright, async_playwright, expect
+from playwright.async_api import TimeoutError as PlaywrightTimeoutError
+
+
+async def take_picture(page: Page) -> None:
+    for tries_left in (2, 1, 0):
+        await page.wait_for_function(CAMERA_READY, polling=200, timeout=30000000)
+        try:
+            await page.locator(CAPTURE_BUTTON).click(timeout=10000)
+            return
+        except PlaywrightTimeoutError:
+            # the camera can go off just before the click, so try again
+            if not tries_left:
+                raise
 
 
 async def run(playwright: Playwright) -> None:
     os.system('cls' if os.name == 'nt' else 'clear')
     browser = await playwright.chromium.launch(headless=False)
     context = await browser.new_context(storage_state="cookies.json")
+    await context.grant_permissions(['camera'], origin='https://www.snapchat.com')
     page = await context.new_page()
 
     await page.goto('https://web.snapchat.com', timeout=3000000)
@@ -30,7 +44,7 @@ async def run(playwright: Playwright) -> None:
     print(f'total users: {users} - snaps: {(users * 60) * 60:,}')
 
     while True:
-        await page.locator('.FBYjn').first.click(timeout=30000000)
+        await take_picture(page)
         await page.get_by_role('button', name='Send To').click(timeout=30000000)
         for username in usernames:
             await page.locator('div').filter(has_text=re.compile(rf'^{username}$')).first.click(timeout=30000000)

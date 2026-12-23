@@ -3,15 +3,29 @@ import re
 import time
 import datetime
 
-from helpers import load_json
+from helpers import CAMERA_READY, CAPTURE_BUTTON, load_json
 from notification import send_message
-from playwright.sync_api import Playwright, sync_playwright
+from playwright.sync_api import Page, Playwright, sync_playwright
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+
+
+def take_picture(page: Page) -> None:
+    for tries_left in (2, 1, 0):
+        page.wait_for_function(CAMERA_READY, polling=200, timeout=30000000)
+        try:
+            page.locator(CAPTURE_BUTTON).click(timeout=10000)
+            return
+        except PlaywrightTimeoutError:
+            # the camera can go off just before the click, so try again
+            if not tries_left:
+                raise
 
 
 def run(playwright: Playwright) -> None:
     os.system('cls' if os.name == 'nt' else 'clear')
     browser = playwright.chromium.launch(headless=False)
     context = browser.new_context(storage_state='cookies.json')
+    context.grant_permissions(['camera'], origin='https://www.snapchat.com')
     page = context.new_page()
 
     page.goto('https://web.snapchat.com', timeout=3000000)
@@ -29,7 +43,7 @@ def run(playwright: Playwright) -> None:
     print(f'total users: {users} - snaps: {(users * 60) * 60:,}')
 
     while True:
-        page.locator('.FBYjn').first.click(timeout=30000000)
+        take_picture(page)
         page.get_by_role('button', name='Send To').click(timeout=30000000)
         for username in usernames:
             page.locator('div').filter(has_text=re.compile(rf'^{username}$')).first.click(timeout=30000000)

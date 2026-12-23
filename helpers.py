@@ -11,6 +11,8 @@ CAMERA_READY = '''() => {
     return video?.videoWidth > 0
 }'''
 CAPTURE_BUTTON = 'button:has([aria-roledescription="draggable"])'
+# The first button in the list of people closes the list
+CLOSE_LIST_BUTTON = 'form button >> nth=0'
 
 
 def load_json(file_name: str) -> json:

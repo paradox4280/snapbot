@@ -81,13 +81,13 @@ total users: 2 - snaps: 7,200
 ```
 
 - The first line shows how many people are on your list, and how many snaps an hour would give at one round per second. It is not a measured speed.
-- Every other line shows the time since the start, the number of rounds, and the snaps sent so far (rounds × people).
+- Every other line shows the time since the start, the number of rounds, and the snaps sent so far (rounds × people, without the ones that were not sent).
 
 `async_main.py` does the same with Playwright's async API. You only need one of the two.
 
 ## Troubleshooting
 
-If the script cannot find something, it usually shows no error. It waits for more than 8 hours, so look at the browser to see where it stopped.
+If nothing happens, look at the browser to see where the script stopped. It waits for the camera for more than 8 hours without showing an error.
 
 ### It stops at the camera
 
@@ -97,9 +97,13 @@ If Snapchat only shows a small round camera button, the script cannot turn the c
 
 If you see the picture and the script ends with an error that mentions `aria-roledescription`, it could not click the button that takes the snap. Snapchat has probably changed its website. What the script looks for is in `helpers.py`: `CAMERA_READY` turns the camera on and waits for its picture, `CAPTURE_BUTTON` is the button that takes the snap.
 
-### It stops at the Send To list
+### It ends with an error that shows a name from your list
 
-One of the names in `usernames` does not match. Check its spelling, capital letters and special characters.
+The script could not find that name in the **Send To** list. Check its spelling, capital letters and special characters in `usernames`. This error takes about a minute and a half to appear.
+
+### `the last snap was not sent within 30 seconds`
+
+Snapchat could not send the snap, or your connection is slow. The script goes on with the next picture and does not count that snap. If Snapchat could not even start to send it, the script tries the same picture again after 5 minutes. If you keep seeing this, stop the script and check whether you can still send snaps yourself.
 
 ### Snapchat asks you to log in
 

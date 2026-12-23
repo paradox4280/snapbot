@@ -2,7 +2,7 @@ import json
 
 # Snapchat turns its camera off after a while. This turns it on again, and is true
 # once the video has started: a picture taken before that would be empty. It also waits
-# while Snapchat says that a snap failed, because it drops such messages if there are many.
+# while Snapchat says that a snap failed, so that failed snaps do not pile up.
 CAMERA_READY = '''() => {
     const video = document.querySelector('#local-video')
     if (!video) {
@@ -20,16 +20,44 @@ CAMERA_READY = '''() => {
 CAPTURE_BUTTON = 'button:has([aria-roledescription="draggable"])'
 # The first button in the list of people closes the list
 CLOSE_LIST_BUTTON = 'form button >> nth=0'
-# Snapchat shows a message for 3 seconds for every snap that failed. If the next message
-# follows directly, the text just stays, so this counts by how long it is there.
+# Snapchat shows its messages about failed snaps one after another, for 3 seconds each, and
+# drops those that wait too long. So this reads the list that Snapchat's website (made with
+# React) keeps of them: it goes from the text up to the part of the page that has the list.
+# If Snapchat changes that, it counts by how long the text stays.
 COUNT_FAILED = '''
     window.failedSnaps = 0
-    let start = 0, counted = 0
+    const seen = new WeakSet()
+    let start = 0, counted = 0, hasList = false
+
+    function getFailed(text) {
+        let part = text[Object.keys(text).find(key => key.startsWith('__reactFiber$'))]
+        for (; part; part = part.return) {
+            for (let state = part.memoizedState; state; state = state.next) {
+                const list = state.queue?.getSnapshot?.()
+                if (list?.queuedToasts) {
+                    return [list.activeToast, ...list.queuedToasts]
+                        .filter(message => message?.key === 'snap-send-failure')
+                }
+            }
+        }
+        return []
+    }
+
     setInterval(() => {
-        const text = 'boolean(//*[text()="Failed to send Snap"])'
-        window.failedShown = document.evaluate(text, document).booleanValue
-        if (!window.failedShown) {
+        const path = '//*[text()="Failed to send Snap"]'
+        const text = document.evaluate(path, document).iterateNext()
+        window.failedShown = !!text
+        if (!text) {
             start = counted = 0
+            hasList = false
+            return
+        }
+        const failed = getFailed(text)
+        // the list can be empty for a moment while the last text leaves the page
+        if (failed.length) hasList = true
+        if (hasList) {
+            window.failedSnaps += failed.filter(message => !seen.has(message)).length
+            failed.forEach(message => seen.add(message))
             return
         }
         start ||= Date.now()

@@ -105,7 +105,7 @@ The script could not find that name in the **Send To** list. Check its spelling,
 
 Snapchat said that a picture failed. The script does not count it for anyone on your list and goes on with the next one, which can take about half a minute longer. If you keep seeing this, stop the script and check whether you can still send snaps yourself.
 
-Snapchat can take a few rounds to say that a picture failed, and `sentSnaps` then goes down again. If many pictures fail at once, Snapchat does not say it for each of them, so `sentSnaps` can be a little too high.
+Snapchat can take a few rounds to say that a picture failed, and `sentSnaps` then goes down again.
 
 ### It stops after clicking Send
 

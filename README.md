@@ -93,7 +93,7 @@ If nothing happens, look at the browser to see where the script stopped. It wait
 
 Check that Snapchat shows the picture of your webcam. If it does not, close other programs that use the webcam, then click the camera in Snapchat. The script goes on once the picture is there.
 
-If Snapchat only shows a small round camera button, the script cannot turn the camera on by itself. You would have to click that button in every round.
+The script can only turn the camera on from Snapchat's start page. If a chat is open in the browser, click it again in the list to close it.
 
 If you see the picture and the script ends with an error that mentions `aria-roledescription`, it could not click the button that takes the snap. Snapchat has probably changed its website. What the script looks for is in `helpers.py`: `CAMERA_READY` turns the camera on and waits for its picture, `CAPTURE_BUTTON` is the button that takes the snap.
 
@@ -104,6 +104,8 @@ The script could not find that name in the **Send To** list. Check its spelling,
 ### `the last snap was not sent within 30 seconds`
 
 Snapchat could not send the snap, or your connection is slow. The script goes on with the next picture and does not count that snap. If Snapchat could not even start to send it, the script tries the same picture again after 5 minutes. If you keep seeing this, stop the script and check whether you can still send snaps yourself.
+
+On accounts where Snapchat only shows a small round camera button, this message may not appear. Snaps that failed are then counted in `sentSnaps` as well.
 
 ### Snapchat asks you to log in
 
